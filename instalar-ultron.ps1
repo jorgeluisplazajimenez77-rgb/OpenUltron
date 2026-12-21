@@ -42,14 +42,24 @@ foreach ($cmd in 'git', 'node', 'npm', 'uv') {
 }
 
 $dir = Join-Path $HOME 'OpenUltron'
-if (Test-Path (Join-Path $dir '.git')) {
-    Paso "Actualizando Ultron en $dir"
-    git -C $dir pull --ff-only; Revisar "actualizar Ultron"
-} else {
+$rama = 'fix/pilot-enter-confirm'
+if (-not (Test-Path (Join-Path $dir '.git'))) {
     Paso "Descargando Ultron en $dir"
-    git clone -b fix/pilot-enter-confirm https://github.com/jorgeluisplazajimenez77-rgb/OpenUltron.git $dir
+    git clone --no-checkout -b $rama https://github.com/jorgeluisplazajimenez77-rgb/OpenUltron.git $dir
     Revisar "descargar Ultron"
+} else {
+    Paso "Reparando y actualizando Ultron en $dir"
 }
+# El antivirus de Windows puede borrar deploy/windows/install.ps1 (un instalador que
+# Ultron no necesita para funcionar) justo al guardarlo, y eso hace fallar la descarga.
+# Esa carpeta se deja fuera; el resto se descarga entero (tambien repara una descarga
+# que quedo a medias).
+git -C $dir sparse-checkout set --no-cone '/*' '!/deploy/windows/'
+Revisar "preparar la descarga"
+git -C $dir checkout -f $rama
+Revisar "descargar los archivos de Ultron"
+git -C $dir pull --ff-only
+Revisar "actualizar Ultron"
 Set-Location $dir
 
 Paso "Instalando lo que Ultron necesita (tarda varios minutos la primera vez)"
