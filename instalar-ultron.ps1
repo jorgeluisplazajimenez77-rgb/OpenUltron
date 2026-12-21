@@ -37,7 +37,7 @@ if (-not (Tiene 'uv')) {
     Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
     RecargarPath
 }
-foreach ($cmd in 'git', 'node', 'npm', 'uv') {
+foreach ($cmd in 'git', 'node', 'npm.cmd', 'uv') {
     if (-not (Tiene $cmd)) { throw "No encuentro '$cmd'. Cierra PowerShell, abrelo de nuevo y repite el comando." }
 }
 
@@ -66,7 +66,8 @@ Paso "Instalando lo que Ultron necesita (tarda varios minutos la primera vez)"
 uv sync --extra desktop --extra voice --extra ultron-desktop --extra browser
 Revisar "instalar las dependencias de Python"
 Push-Location frontend
-npm install
+# npm.cmd, not npm: PowerShell blocks npm.ps1 where running scripts is turned off.
+npm.cmd install
 Revisar "instalar la pantalla del asistente"
 Pop-Location
 
